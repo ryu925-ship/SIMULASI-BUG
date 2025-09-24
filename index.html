@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Hacker Sim</title>
+  <style>
+    body {
+      margin: 0;
+      font-family: monospace;
+      color: lime;
+      background: black;
+      overflow: hidden;
+    }
+    canvas {
+      position: fixed;
+      top: 0;
+      left: 0;
+      z-index: -1;
+    }
+    .container {
+      position: relative;
+      padding: 20px;
+      z-index: 1;
+    }
+    button, input {
+      background: black;
+      color: lime;
+      border: 1px solid lime;
+      padding: 5px 10px;
+      margin: 5px;
+      font-size: 16px;
+    }
+    .hidden { display: none; }
+    .loading-bar {
+      width: 0%;
+      height: 20px;
+      background: lime;
+      margin-top: 10px;
+      transition: width 0.3s;
+    }
+  </style>
+</head>
+<body>
+  <canvas id="cmatrix"></canvas>
+  <div class="container">
+    <h2>Choose Mode:</h2>
+    <button onclick="showAdmin()">Admin</button>
+    <button onclick="showUser()">User</button>
+
+    <div id="adminPanel" class="hidden">
+      <p>Enter Admin Password:</p>
+      <input type="password" id="adminPass" maxlength="10" />
+      <button onclick="checkAdmin()">Login</button>
+      <p id="adminResult"></p>
+    </div>
+
+    <div id="userPanel" class="hidden">
+      <p>Enter NUMBER:</p>
+      <input type="text" id="userNumber" />
+      <button onclick="validateUser()">Submit</button>
+      <div id="bugPanel" class="hidden">
+        <button onclick="startBug()">Bug</button>
+        <div class="loading-bar" id="loadingBar"></div>
+        <p id="bugResult"></p>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // CMatrix background
+    const canvas = document.getElementById("cmatrix");
+    const ctx = canvas.getContext("2d");
+    canvas.height = window.innerHeight;
+    canvas.width = window.innerWidth;
+    const chars = "アァイィウヴエカキクケコサシスセソタチツテトナニヌネノハヒフヘホマミムメモヤユヨラリルレロワヲンABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
+    const fontSize = 14;
+    const columns = canvas.width / fontSize;
+    const drops = Array(Math.floor(columns)).fill(1);
+
+    function drawMatrix() {
+      ctx.fillStyle = "rgba(0, 0, 0, 0.05)";
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      ctx.fillStyle = "#0F0";
+      ctx.font = fontSize + "px monospace";
+      drops.forEach((y, i) => {
+        const text = chars[Math.floor(Math.random() * chars.length)];
+        ctx.fillText(text, i * fontSize, y * fontSize);
+        drops[i] = y * fontSize > canvas.height && Math.random() > 0.975 ? 0 : y + 1;
+      });
+    }
+    setInterval(drawMatrix, 50);
+
+    // Admin logic
+    function showAdmin() {
+      document.getElementById("adminPanel").classList.remove("hidden");
+      document.getElementById("userPanel").classList.add("hidden");
+    }
+
+    function showUser() {
+      document.getElementById("userPanel").classList.remove("hidden");
+      document.getElementById("adminPanel").classList.add("hidden");
+    }
+
+    function checkAdmin() {
+      const pass = document.getElementById("adminPass").value;
+      const result = document.getElementById("adminResult");
+      if (pass === "sabit6a") {
+        const online = Math.floor(Math.random() * 1000) + 1;
+        result.textContent = `Access granted. ${online} users online.`;
+      } else {
+        result.textContent = "Password salah!";
+      }
+    }
+
+    // User logic
+    function validateUser() {
+      const num = document.getElementById("userNumber").value;
+      if (!num.trim()) {
+        alert("Nomor tidak boleh kosong!");
+      } else {
+        document.getElementById("bugPanel").classList.remove("hidden");
+      }
+    }
+
+    function startBug() {
+      const bar = document.getElementById("loadingBar");
+      const result = document.getElementById("bugResult");
+      let progress = 0;
+      result.textContent = "";
+      bar.style.width = "0%";
+      const interval = setInterval(() => {
+        progress += 5;
+        bar.style.width = progress + "%";
+        if (progress >= 100) {
+          clearInterval(interval);
+          result.textContent = "✅ Done bug by sabit 6a";
+        }
+      }, 200);
+    }
+  </script>
+</body>
+</html>
